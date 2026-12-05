@@ -59,7 +59,7 @@ private:
 };
 
 // The game calls the cursor function for several cursors a frame, told apart by the mode in
-// query[3]. With a block in hand the installed game (build 26430625) runs mode 3 every frame
+// query[3]. With a block in hand the game (version 1287369) runs mode 3 every frame
 // and mode 4 only some of the time, so each mode is tracked and locked on its own.
 constexpr int kModes = 8;
 

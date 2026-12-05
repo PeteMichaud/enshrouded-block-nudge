@@ -18,7 +18,7 @@ Shared g_shared;
 
 // The game function that turns the aim ray into the place cursor transform. Signature and
 // struct offsets are from Enshrouded Building Tools (see README). Since the game update of
-// 2026-12-01 (Steam build 27093864) the prologue saves rbx/rsi first and sys's camera moved
+// 2026-12-01 (game version 1317040) the prologue saves rbx/rsi first and sys's camera moved
 // 0x10 further in.
 static const char* kCursorXfSig =
     "48 8B C4 48 89 58 18 48 89 70 20 55 57 41 54 41 55 41 56 48 8D 6C 24 ?? 48 81 EC ?? ?? 00 00 0F 29 70 ??";

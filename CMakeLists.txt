@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
-project(BlockNudge VERSION 0.1.1 LANGUAGES C CXX)
+# The version is the Enshrouded game version it is built for ("Game Version (SVN)" in
+# enshrouded.log), plus .1, .2 ... for later fixes against the same game version.
+project(BlockNudge VERSION 1317040 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
