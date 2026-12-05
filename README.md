@@ -10,7 +10,8 @@ Satisfactory-style lock and nudge for block placement in Enshrouded (PC, Steam).
 That is all it does. It only changes where the cursor is: costs, undo and placement are the
 game's own.
 
-Tested on game version 1287369 (Steam build 26430625).
+Tested on Steam build 27093864 (the game update of 2026-12-01). Builds before that update
+need BlockNudge 0.1.0.
 
 ## Install
 
@@ -94,7 +95,7 @@ screen, or that a game update changed the code the mod looks for.
 How to test a build is in [TESTING.md](TESTING.md). Checked in the game so far:
 
 - [x] The game starts with the DLL present and the log shows the module base and `.text` range.
-- [x] The signature matches the installed game version (Steam build 26430625).
+- [x] The signature matches the installed game version (Steam build 27093864).
 - [x] Locking holds the ghost and the nudge keys move it, with a block in hand.
 - [x] Locking does not make the ghost jump (if it does: `SnapOnLock=1`).
 - [x] Left and right are the right way round (if not: `FlipLeftRight=1`).

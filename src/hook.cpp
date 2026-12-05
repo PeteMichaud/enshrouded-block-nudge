@@ -17,14 +17,18 @@
 Shared g_shared;
 
 // The game function that turns the aim ray into the place cursor transform. Signature and
-// struct offsets are from Enshrouded Building Tools (see README).
+// struct offsets are from Enshrouded Building Tools (see README). Since the game update of
+// 2026-12-01 (Steam build 27093864) the prologue saves rbx/rsi first and sys's camera moved
+// 0x10 further in.
 static const char* kCursorXfSig =
-    "48 8B C4 55 53 56 57 41 56 48 8D 6C 24 90 48 81 EC 70 01 00 00 0F 29 70 C8";
-static const size_t kHookBytes = 5;  // what another mod's jump over the function start replaces
+    "48 8B C4 48 89 58 18 48 89 70 20 55 57 41 54 41 55 41 56 48 8D 6C 24 ?? 48 81 EC ?? ?? 00 00 0F 29 70 ??";
+// What another mod's jump over the function start replaces: whole instructions, so the 3-byte
+// mov rax,rsp plus the 4-byte mov [rax+18h],rbx.
+static const size_t kHookBytes = 7;
 
 static const size_t kOutRot = 0x18, kOutValid = 0x28;  // out: int64 pos[3], float rot[4], bool valid
 static const size_t kQueryMode = 3;                    // query[3]: which cursor this call is for
-static const size_t kSysCamPos = 0x640, kSysCamRot = 0x658;
+static const size_t kSysCamPos = 0x650, kSysCamRot = 0x668;
 
 typedef uint8_t* (*CursorXfFn)(uint8_t* out, uint8_t* sys, uint8_t* query, uint8_t* ray);
 static CursorXfFn g_original = nullptr;
