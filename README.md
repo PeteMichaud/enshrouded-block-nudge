@@ -17,14 +17,20 @@ need BlockNudge 0.1.0.
 
 1. Download `BlockNudge-<version>.zip` from the
    [latest release](https://github.com/PeteMichaud/enshrouded-block-nudge/releases/latest).
-2. Open the game folder, the one that holds `enshrouded.exe`. In Steam: right-click
-   Enshrouded > Manage > Browse local files.
-3. With the game closed, copy `POWRPROF.dll` and `BlockNudge.ini` from the zip into that
-   folder, next to `enshrouded.exe`. If an older BlockNudge left a `dinput8.dll` there,
-   delete it (or run `install.cmd` from a checkout, which does both).
+2. Extract the zip anywhere (right-click > Extract All).
+3. With the game closed, double-click `install.cmd`. It finds the game through Steam, copies
+   `POWRPROF.dll` and `BlockNudge.ini` next to `enshrouded.exe`, keeps an ini you already
+   have, and removes a `dinput8.dll` an older BlockNudge left behind. If Windows warns about
+   the script, choose More info > Run anyway.
 4. Start the game, then change the two game key bindings listed under [Keys](#keys).
 
-To uninstall, delete those two files. The game is vanilla again; nothing else is touched.
+To update, do the same with the new zip. To uninstall, double-click `uninstall.cmd`. The
+game is vanilla again; nothing else is touched.
+
+If the game is not found through Steam, run `install.cmd -GameDir "D:\path	o\Enshrouded"`
+from a terminal. Or install by hand: open the game folder (in Steam: right-click Enshrouded >
+Manage > Browse local files) and copy `POWRPROF.dll` and `BlockNudge.ini` from the zip next to
+`enshrouded.exe`. To uninstall by hand, delete those two files.
 
 BlockNudge installs as `POWRPROF.dll`, a DLL the game loads from its own folder at start-up
 that no other mod uses, so it runs alongside mods that need `dinput8.dll` (Enshrouded

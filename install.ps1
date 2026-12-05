@@ -1,10 +1,13 @@
 <#
 .SYNOPSIS
-Copies BlockNudge from this checkout into the Enshrouded game folder.
+Copies BlockNudge into the Enshrouded game folder.
 
 .DESCRIPTION
-Finds the Steam install of Enshrouded, then copies dist\POWRPROF.dll and, if the game folder
-has none yet, BlockNudge.ini next to enshrouded.exe. Run it through install.cmd.
+Finds the Steam install of Enshrouded, then copies POWRPROF.dll and, if the game folder has none
+yet, BlockNudge.ini next to enshrouded.exe. Run it through install.cmd (or uninstall.cmd).
+
+Works from an extracted release zip (the DLL next to this script) and from a checkout (the DLL
+in dist\).
 
 Older BlockNudge versions installed as dinput8.dll. That copy is removed, which frees the name for
 mods that need it (Building Tools); a dinput8.dll that belongs to another mod is left alone.
@@ -16,7 +19,7 @@ The folder that holds enshrouded.exe. Only needed if it is not found through Ste
 Removes BlockNudge's DLLs (POWRPROF.dll, or an old dinput8.dll) and BlockNudge.ini. Logs are kept.
 
 .PARAMETER ResetIni
-Overwrites the game folder's BlockNudge.ini with the default one from this checkout.
+Overwrites the game folder's BlockNudge.ini with the default one next to this script.
 
 .PARAMETER Force
 Replaces a POWRPROF.dll in the game folder even if it belongs to another mod.
@@ -31,7 +34,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $SteamAppId = '1203620'   # Enshrouded
-$Repo = $PSScriptRoot
+$Here = $PSScriptRoot
+# The release zip has the DLL next to this script; a checkout has it in dist\.
+$sourceDll = Join-Path $Here 'POWRPROF.dll'
+if (-not (Test-Path -LiteralPath $sourceDll)) { $sourceDll = Join-Path $Here 'dist\POWRPROF.dll' }
+$sourceIni = Join-Path $Here 'BlockNudge.ini'
 
 function Find-GameDir {
     $steamRoots = @()
@@ -95,8 +102,8 @@ $legacyIsOurs = (Test-Path -LiteralPath $legacyDll) -and (Test-IsBlockNudge $leg
 if ($dllExists -and -not $Force -and -not (Test-IsBlockNudge $targetDll)) {
     throw @"
 $targetDll belongs to another mod, so it was left alone.
-Either load BlockNudge through that mod's loader (copy dist\POWRPROF.dll there under another
-name, such as BlockNudge.dll), or run again with -Force to replace the other mod's DLL.
+Either load BlockNudge through that mod's loader (copy BlockNudge's POWRPROF.dll there under
+another name, such as BlockNudge.dll), or run again with -Force to replace the other mod's DLL.
 "@
 }
 
@@ -123,18 +130,29 @@ if ($Uninstall) {
     return
 }
 
-$sourceDll = Join-Path $Repo 'dist\POWRPROF.dll'
-$sourceIni = Join-Path $Repo 'BlockNudge.ini'
 if (-not (Test-Path -LiteralPath $sourceDll)) {
-    throw "$sourceDll is missing. Pull the latest commit, or build it (see README.md)."
+    throw "POWRPROF.dll was not found next to this script. Extract the whole zip, then run install.cmd from there."
 }
 
-Copy-Item -LiteralPath $sourceDll -Destination $targetDll -Force
-$hash = (Get-FileHash -LiteralPath $targetDll -Algorithm SHA256).Hash.Substring(0, 12)
-Write-Host "Copied POWRPROF.dll (sha256 $hash...)"
+function Test-SamePath([string]$A, [string]$B) {
+    return [IO.Path]::GetFullPath($A).TrimEnd('') -ieq [IO.Path]::GetFullPath($B).TrimEnd('')
+}
+
+# Someone may have extracted the zip straight into the game folder: then the files are already there.
+if (Test-SamePath $sourceDll $targetDll) {
+    Write-Host 'POWRPROF.dll is already in the game folder'
+} else {
+    Copy-Item -LiteralPath $sourceDll -Destination $targetDll -Force
+    $hash = (Get-FileHash -LiteralPath $targetDll -Algorithm SHA256).Hash.Substring(0, 12)
+    Write-Host "Copied POWRPROF.dll (sha256 $hash...)"
+}
+# A DLL from a downloaded zip carries the "came from the internet" mark; clear it on the copy.
+Unblock-File -LiteralPath $targetDll -ErrorAction SilentlyContinue
 Remove-LegacyDll
 
-if ($ResetIni -or -not (Test-Path -LiteralPath $targetIni)) {
+if (Test-SamePath $sourceIni $targetIni) {
+    Write-Host 'BlockNudge.ini is already in the game folder'
+} elseif ($ResetIni -or -not (Test-Path -LiteralPath $targetIni)) {
     Copy-Item -LiteralPath $sourceIni -Destination $targetIni -Force
     Write-Host 'Copied BlockNudge.ini'
 } else {
@@ -142,5 +160,13 @@ if ($ResetIni -or -not (Test-Path -LiteralPath $targetIni)) {
 }
 
 Write-Host ''
-Write-Host 'BlockNudge is installed. Start the game, then follow TESTING.md.'
-Write-Host "The log will be at: $(Join-Path $GameDir 'BlockNudge.log')"
+Write-Host 'BlockNudge is installed.'
+Write-Host ''
+Write-Host 'Before playing, change two of the game''s own key bindings (Settings > Keyboard & Mouse >'
+Write-Host 'Keyboard & Mouse Bindings):'
+Write-Host '  - H opens the skills page: move it to another key.'
+Write-Host '  - Clear the second binding (the arrow keys) of the four walking actions.'
+Write-Host ''
+Write-Host 'In game: aim a block with the Construction Hammer, press H to lock it, nudge it with the'
+Write-Host 'arrow keys and Home / End, left click to place. Settings are in BlockNudge.ini.'
+Write-Host "If nothing happens, see the log: $(Join-Path $GameDir 'BlockNudge.log')"

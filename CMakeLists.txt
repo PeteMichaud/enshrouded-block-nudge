@@ -64,7 +64,8 @@ if(WIN32)
         set(ship dinput8)
     endif()
 
-    # Release zip: the zip root is the game folder.
+    # Release zip: extract it anywhere and run install.cmd, or copy the DLL and ini into the game
+    # folder by hand.
     set(stage ${CMAKE_BINARY_DIR}/package)
     set(zip ${CMAKE_BINARY_DIR}/BlockNudge-${PROJECT_VERSION}.zip)
     add_custom_target(package_zip
@@ -72,9 +73,11 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E make_directory ${stage}
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${ship}>
             ${CMAKE_SOURCE_DIR}/BlockNudge.ini ${CMAKE_SOURCE_DIR}/README.md
-            ${CMAKE_SOURCE_DIR}/LICENSE ${CMAKE_SOURCE_DIR}/THIRD-PARTY-NOTICES.md ${stage}
+            ${CMAKE_SOURCE_DIR}/LICENSE ${CMAKE_SOURCE_DIR}/THIRD-PARTY-NOTICES.md
+            ${CMAKE_SOURCE_DIR}/install.cmd ${CMAKE_SOURCE_DIR}/uninstall.cmd ${CMAKE_SOURCE_DIR}/install.ps1 ${stage}
         COMMAND ${CMAKE_COMMAND} -E chdir ${stage} ${CMAKE_COMMAND} -E tar cf ${zip} --format=zip
             $<TARGET_FILE_NAME:${ship}> BlockNudge.ini README.md LICENSE THIRD-PARTY-NOTICES.md
+            install.cmd uninstall.cmd install.ps1
         # dist/ is committed: install.cmd copies the DLL from there on the test machine.
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${ship}> ${CMAKE_SOURCE_DIR}/dist/
         DEPENDS ${ship}
